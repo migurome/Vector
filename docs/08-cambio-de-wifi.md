@@ -14,7 +14,7 @@ Cuando cambiemos de router o de casa. Tiempo estimado: 5 minutos.
    Wi-Fi → propiedades de la red → Red privada*). En una red pública el firewall puede bloquear a wire-pod.
 2. **wire-pod en marcha**: abrir *WirePod* desde el menú Inicio y comprobar `http://localhost:8080`.
 3. **Robot en modo emparejamiento**: en la base, **doble pulsación** del botón. Dura ~1 minuto.
-   (Para confirmarlo: `python scripts\ble_modo_emparejamiento.py`, debe decir `EMPAREJAMIENTO`.)
+   (Para confirmarlo: `.venv\Scripts\python.exe scripts\ble_modo_emparejamiento.py`, debe decir `EMPAREJAMIENTO`.)
 4. **Cambiar la red** desde PowerShell:
    ```powershell
    cd <carpeta del proyecto>\tools\vector-ble-cli

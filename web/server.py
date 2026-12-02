@@ -116,19 +116,24 @@ def nombre_esperado(esn):
 
 
 def buscar_robot(ip_antigua, nombre):
-    """Busca el robot en la misma /24 que su IP antigua. Devuelve la IP nueva o None.
-    shortcut: solo la misma subred; si cambia de red Wi-Fi sigue haciendo falta el protocolo de cambio de Wi-Fi."""
-    base = ip_antigua.rsplit(".", 1)[0]
+    """Busca el robot en la /24 de su IP antigua y en la del PC (tras un cambio de Wi-Fi). Devuelve la IP nueva o None.
+    shortcut: solo redes /24; con máscaras mayores habría que leer la máscara real del adaptador."""
+    bases = {ip_antigua.rsplit(".", 1)[0]}
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))  # UDP no envía nada: solo elige la interfaz de salida
+            bases.add(s.getsockname()[0].rsplit(".", 1)[0])
+    except OSError:
+        pass
 
-    def probar(i):
-        ip = f"{base}.{i}"
+    def probar(ip):
         if ip == ip_antigua or not robot_en_red(ip, 0.6):
             return None
         n = nombre_robot(ip)
         return ip if n and (nombre is None or n == nombre) else None
 
     with ThreadPoolExecutor(64) as ex:
-        return next((ip for ip in ex.map(probar, range(1, 255)) if ip), None)
+        return next((ip for ip in ex.map(probar, (f"{b}.{i}" for b in bases for i in range(1, 255))) if ip), None)
 
 
 def cambiar_ip_wirepod(esn, ip):
